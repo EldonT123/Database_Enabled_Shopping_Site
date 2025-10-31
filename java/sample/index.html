@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>COSC 304 - Introduction to Database Systems | Lab 7 (JSP)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --maxw: 900px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; margin: 0; color: #222; }
+    header { background: #f5f7fb; border-bottom: 1px solid #e6e8ef; padding: 2rem 1rem; }
+    main { max-width: var(--maxw); margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { margin: 0 0 .25rem; }
+    .subtle { color: #555; margin-top: 0.25rem; }
+    a { color: #0b61a4; text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    code { background: #f4f4f4; padding: 0 .25rem; border-radius: 4px; }
+    pre { background: #f4f4f4; padding: 1rem; overflow: auto; border-radius: 8px; }
+    .callout { background: #fff7e6; border: 1px solid #ffe5b4; padding: .85rem 1rem; border-radius: 8px; }
+    .section { margin-top: 2rem; }
+    .solutions { margin-top: .5rem; }
+    footer { max-width: var(--maxw); margin: 0 auto; padding: 2rem 1rem; color: #666; border-top: 1px solid #eee; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="max-width: var(--maxw); margin: 0 auto;">
+    <h1>COSC 304 - Introduction to Database Systems<br>Lab 7: Building a Database-enabled Web Site using JSP</h1>
+    <p class="subtle">Use this page as your starting point for Lab 7.</p>
+  </div>
+</header>
+
+<main>
+  <p class="callout"><strong>Please follow the setup instructions located in the <code>setup</code> directory.</strong></p>
+
+  <p><strong>The sample code for these examples is in this folder.</strong></p>
+
+  <div class="section" id="example-1">
+    <h2>Example 1</h2>
+
+    <p>Here is the code to show “Hello World!” using JSP:</p>
+
+    <pre><code>&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;Hello World in JSP&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;% out.println("Hello World!"); %&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+    <p><a href="https://cosc304.ok.ubc.ca/rlawrenc/tomcat/Lab7/HelloWorld.jsp">Click for a demonstration of the Hello World code</a></p>
+
+    <p>The URL of the JSP file is: <a href="http://localhost/HelloWorld.jsp"><code>http://localhost/HelloWorld.jsp</code></a>.</p>
+
+    <p>Modify the code using a text editor. Try and change the code so that the output looks like this:</p>
+
+    <h1>Hello World Again!</h1>
+
+<pre>
+1
+2
+3
+4
+5
+</pre>
+
+    <p><a href="https://cosc304.ok.ubc.ca/rlawrenc/tomcat/Lab7/HelloWorldAgain.jsp">Click here for a demonstration of the Hello World Again code</a></p>
+
+    <div class="solutions">
+      <h3>Solution code: <code>HelloWorldAgain.jsp</code></h3>
+    </div>
+  </div>
+
+  <div class="section" id="example-2">
+    <h2>Example 2</h2>
+    <p>
+      Use the example code file <code>JdbcQuery.jsp</code> to query the workson database and return some answers in a table.
+      Make sure that the url is <code>jdbc:mysql://cosc304_mysql/workson</code> and put in your user id and password.
+      Note the URL is not <code>localhost</code> as the JSP file is running in a container that does not contain the MySQL database server.
+    </p>
+  </div>
+
+  <div class="section" id="example-3">
+    <h2>Example 3</h2>
+    <p>
+      Modify the sample JSP code for querying WorksOn such that for each department you list its projects and then its employees.
+      The output should look like
+      <a href="https://cosc304.ok.ubc.ca/rlawrenc/tomcat/Lab7/WorksOnDeptEmpProj.jsp">this</a>.
+    </p>
+
+    <div class="solutions">
+      <h3><h3>Solution code: <code>WorksOnDeptEmpProj.jsp</code></h3>
+    </div>
+  </div>
+
+  <div class="section" id="example-4">
+    <h2>Example 4</h2>
+    <p>
+      You can pass and receive parameters between JSP pages. An example is to create an HTML form that collects user input and then passes this information
+      to a JSP file to perform the query and return the answers.
+    </p>
+
+    <h3><code>QueryJSP.html</code></h3>
+    <h3><code>EmpQuery.jsp</code></h3>
+  </div>
+
+  <div class="section" id="example-5">
+    <h2>Example 5</h2>
+    <p>
+      Create your own query form for the WorksOn database. Your form should have boxes for the Employee name and Project name that accept partial matches
+      (using <code>LIKE '%queryString%'</code>). The JSP file should receive the parameters and create a query that lists all WorksOn records where the
+      employee name and project name are as specified. Show the count of the # of records at the bottom of the page.
+      An <a href="https://cosc304.ok.ubc.ca/rlawrenc/tomcat/Lab7/WorksOnQuery.html">example query form and system</a> is available.
+    </p>
+
+    <div class="solutions">
+      <h3><code>WorksOnQuery.html</code></h3>
+      <h3><code>EmpProjQuery.jsp</code></h3>
+    </div>
+  </div>
+
+  <div class="section" id="sample">
+    <h2><a href="sample.html">More Sample Code</a></h2>
+  </div>
+
+  <div class="section" id="assignment">
+    <h2><a href="https://github.com/cosc-304-2025/project/blob/main/README.md">Lab 7 Assignment</a></h2>
+  </div>
+
+</main>
+
+</body>
+</html>
