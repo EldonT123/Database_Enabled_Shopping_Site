@@ -7,6 +7,7 @@ router.get('/', function(req, res, next) {
     (async function() {
         try {
             let customerId = req.query.customerId;
+            let password = req.query.password;
 
             let productList = false;
             if (req.session.productList && req.session.productList.length > 0) {
@@ -49,7 +50,7 @@ router.get('/', function(req, res, next) {
 
             let customerCheck = await pool.request()
                 .input('customerId', sql.Int, customerId)
-                .query('SELECT customerId, firstName, lastName FROM customer WHERE customerId = @customerId');
+                .query('SELECT customerId, firstName, lastName, password FROM customer WHERE customerId = @customerId');
 
             if (customerCheck.recordset.length === 0) {
                 html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
@@ -67,6 +68,21 @@ router.get('/', function(req, res, next) {
             }
 
             let customer = customerCheck.recordset[0];
+
+            if (!password || customer.password !== password) {
+                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
+                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
+                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Invalid password. Please try again.</p>';
+                html += '</div>';
+                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '</div>';
+
+                res.render('order', {
+                    title: 'THE BEST Grocery - Order Processing',
+                    content: html
+                });
+                return;
+            }
 
             let orderDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
             let insertOrderQuery = `INSERT INTO ordersummary (orderDate, customerId, totalAmount)

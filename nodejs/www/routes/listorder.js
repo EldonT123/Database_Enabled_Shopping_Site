@@ -38,9 +38,11 @@ router.get('/', function(req, res, next) {
                     html += '<tr style="background: white;"><td style="padding: 12px; font-weight: 600;">Total Amount</td><td style="padding: 12px; font-weight: 700; color: #667eea; font-size: 1.1rem;">$' + totalAmount + '</td></tr>';
                     html += '</table>';
 
-                    let productQuery = `SELECT productId, quantity, price
-                                       FROM orderproduct
-                                       WHERE orderId = @orderId`;
+                    let productQuery = `SELECT op.productId, op.quantity, op.price, c.categoryName
+                                       FROM orderproduct op
+                                       JOIN product p ON op.productId = p.productId
+                                       JOIN category c ON p.categoryId = c.categoryId
+                                       WHERE op.orderId = @orderId`;
 
                     let productResults = await pool.request()
                         .input('orderId', sql.Int, order.orderId)
@@ -51,6 +53,7 @@ router.get('/', function(req, res, next) {
                     html += '<th style="padding: 12px; text-align: left;">Product Id</th>';
                     html += '<th style="padding: 12px; text-align: left;">Quantity</th>';
                     html += '<th style="padding: 12px; text-align: left;">Price</th>';
+                    html += '<th style="padding: 12px; text-align: left;">Category</th>';
                     html += '</tr>';
 
                     for (let j = 0; j < productResults.recordset.length; j++) {
@@ -66,6 +69,7 @@ router.get('/', function(req, res, next) {
                         html += '<td style="padding: 12px;">' + product.productId + '</td>';
                         html += '<td style="padding: 12px;">' + product.quantity + '</td>';
                         html += '<td style="padding: 12px; font-weight: 600;">$' + price + '</td>';
+                        html += '<td style="padding: 12px;">' + product.categoryName + '</td>';
                         html += '</tr>';
                     }
 
