@@ -4,85 +4,96 @@ const sql = require('mssql');
 const moment = require('moment');
 
 router.get('/', function(req, res, next) {
-    res.setHeader('Content-Type', 'text/html');
-    res.write("<title>YOUR NAME Grocery Order Processing</title>");
-    res.write("<h1>Your Order Summary</h1>");
-
     (async function() {
         try {
-            // Get customer id from the request
             let customerId = req.query.customerId;
-            
-            // Get product list from session
+
             let productList = false;
             if (req.session.productList && req.session.productList.length > 0) {
                 productList = req.session.productList;
             }
-            
-            // VALIDATE: Shopping cart is not empty
+
+            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
+
             if (!productList || productList.length === 0) {
-                res.write('<h2>Error: Your shopping cart is empty.</h2>');
-                res.write('<a href="listprod">Continue Shopping</a>');
-                res.end();
+                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
+                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
+                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Your shopping cart is empty.</p>';
+                html += '</div>';
+                html += '<a href="listprod" class="btn btn-primary" style="display: inline-block;">Continue Shopping</a>';
+                html += '</div>';
+
+                res.render('order', {
+                    title: 'THE BEST Grocery - Order Processing',
+                    content: html
+                });
                 return;
             }
-            
-            // VALIDATE: Customer id is a number
+
             if (!customerId || isNaN(customerId)) {
-                res.write('<h2>Error: Invalid customer id. Customer id must be a number.</h2>');
-                res.write('<a href="checkout">Go back to checkout</a>');
-                res.end();
+                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
+                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
+                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Invalid customer id. Customer id must be a number.</p>';
+                html += '</div>';
+                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '</div>';
+
+                res.render('order', {
+                    title: 'THE BEST Grocery - Order Processing',
+                    content: html
+                });
                 return;
             }
-            
-            // Make connection and validate
+
             let pool = await sql.connect(dbConfig);
-            
-            // VALIDATE: Customer exists in database
+
             let customerCheck = await pool.request()
                 .input('customerId', sql.Int, customerId)
                 .query('SELECT customerId, firstName, lastName FROM customer WHERE customerId = @customerId');
-            
+
             if (customerCheck.recordset.length === 0) {
-                res.write('<h2>Error: Customer id ' + customerId + ' does not exist in the database.</h2>');
-                res.write('<a href="checkout">Go back to checkout</a>');
-                res.end();
+                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
+                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
+                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Customer id ' + customerId + ' does not exist in the database.</p>';
+                html += '</div>';
+                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '</div>';
+
+                res.render('order', {
+                    title: 'YOUR NAME Grocery - Order Processing',
+                    content: html
+                });
                 return;
             }
-            
+
             let customer = customerCheck.recordset[0];
-            
-            // SAVE ORDER: Insert into OrderSummary and retrieve auto-generated orderId
+
             let orderDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
-            let insertOrderQuery = `INSERT INTO ordersummary (orderDate, customerId, totalAmount) 
-                                   OUTPUT INSERTED.orderId 
+            let insertOrderQuery = `INSERT INTO ordersummary (orderDate, customerId, totalAmount)
+                                   OUTPUT INSERTED.orderId
                                    VALUES (@orderDate, @customerId, 0)`;
-            
+
             let orderResult = await pool.request()
                 .input('orderDate', sql.DateTime, orderDate)
                 .input('customerId', sql.Int, customerId)
                 .query(insertOrderQuery);
-            
+
             let orderId = orderResult.recordset[0].orderId;
-            
-            // INSERT PRODUCTS: Add each item to orderproduct table and calculate total
+
             let totalAmount = 0;
-            
+
             for (let i = 0; i < productList.length; i++) {
                 let product = productList[i];
                 if (!product) {
                     continue;
                 }
-                // Use product.id, product.name, product.quantity, and product.price
-                
-                // Calculate item total
+
                 let itemTotal = product.quantity * product.price;
                 totalAmount += itemTotal;
-                
-                // Insert into orderproduct table
-                let insertProductQuery = `INSERT INTO orderproduct (orderId, productId, quantity, price) 
+
+                let insertProductQuery = `INSERT INTO orderproduct (orderId, productId, quantity, price)
                                          VALUES (@orderId, @productId, @quantity, @price)`;
-                
+
                 await pool.request()
                     .input('orderId', sql.Int, orderId)
                     .input('productId', sql.Int, product.id)
@@ -90,52 +101,84 @@ router.get('/', function(req, res, next) {
                     .input('price', sql.Decimal(10, 2), product.price)
                     .query(insertProductQuery);
             }
-            
-            // UPDATE TOTAL: Update total amount in ordersummary table
+
             let updateTotalQuery = `UPDATE ordersummary SET totalAmount = @totalAmount WHERE orderId = @orderId`;
             await pool.request()
                 .input('totalAmount', sql.Decimal(10, 2), totalAmount)
                 .input('orderId', sql.Int, orderId)
                 .query(updateTotalQuery);
-            
-            // PRINT ORDER SUMMARY: Display all order information
-            res.write('<h2>Order completed. Order reference number: ' + orderId + '</h2>');
-            res.write('<h3>Shipping to customer: ' + customerId + ' (' + customer.firstName + ' ' + customer.lastName + ')</h3>');
-            
-            res.write('<table border="1">');
-            res.write('<tr><th>Product Id</th><th>Product Name</th><th>Quantity</th><th>Price</th><th>Subtotal</th></tr>');
-            
+
+            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Your Order Summary</h1>';
+
+            html += '<div style="background: #c6f6d5; border-left: 4px solid #48bb78; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
+            html += '<p style="color: #22543d; font-weight: 600; margin: 0;">Order completed. Order reference number: <strong>#' + orderId + '</strong></p>';
+            html += '</div>';
+
+            html += '<div style="background: #f7fafc; padding: 20px; border-radius: 10px; margin-bottom: 30px;">';
+            html += '<h3 style="color: #2d3748; margin: 0;">Shipping to customer: ' + customerId + ' (' + customer.firstName + ' ' + customer.lastName + ')</h3>';
+            html += '</div>';
+
+            html += '<div style="overflow-x: auto;">';
+            html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">';
+            html += '<tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
+            html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Product Id</th>';
+            html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Product Name</th>';
+            html += '<th style="padding: 15px; text-align: center; font-weight: 600;">Quantity</th>';
+            html += '<th style="padding: 15px; text-align: right; font-weight: 600;">Price</th>';
+            html += '<th style="padding: 15px; text-align: right; font-weight: 600;">Subtotal</th>';
+            html += '</tr>';
+
             for (let i = 0; i < productList.length; i++) {
                 let product = productList[i];
                 if (!product) {
                     continue;
                 }
-                
+
                 let itemTotal = product.quantity * product.price;
-                
-                res.write('<tr>');
-                res.write('<td>' + product.id + '</td>');
-                res.write('<td>' + product.name + '</td>');
-                res.write('<td>' + product.quantity + '</td>');
-                res.write('<td>$' + product.price.toFixed(2) + '</td>');
-                res.write('<td>$' + itemTotal.toFixed(2) + '</td>');
-                res.write('</tr>');
+
+                let rowStyle = i % 2 === 0 ? 'background: #f7fafc;' : 'background: white;';
+                html += '<tr style="' + rowStyle + '">';
+                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.id + '</td>';
+                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.name + '</td>';
+                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: center;">' + product.quantity + '</td>';
+                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: right;">$' + Number(product.price).toFixed(2) + '</td>';
+                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: right; font-weight: 600;">$' + itemTotal.toFixed(2) + '</td>';
+                html += '</tr>';
             }
-            
-            res.write('<tr><td colspan="4" align="right"><strong>Order Total</strong></td>');
-            res.write('<td><strong>$' + totalAmount.toFixed(2) + '</strong></td></tr>');
-            res.write('</table>');
-            
-            // CLEAR CART: Clear the shopping cart session
+
+            html += '<tr style="background: #2d3748; color: white;">';
+            html += '<td colspan="4" style="padding: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">Order Total</td>';
+            html += '<td style="padding: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">$' + totalAmount.toFixed(2) + '</td>';
+            html += '</tr>';
+            html += '</table>';
+            html += '</div>';
+
             req.session.productList = [];
-            
-            res.write('<h3><a href="listprod">Continue Shopping</a></h3>');
-            res.end();
-            
+
+            html += '<div style="text-align: center; margin-top: 40px;">';
+            html += '<a href="listprod" class="btn btn-primary" style="display: inline-block;">Continue Shopping</a>';
+            html += '</div>';
+
+            html += '</div>';
+
+            res.render('order', {
+                title: 'THE BEST Grocery - Order Processing',
+                content: html
+            });
+
         } catch(err) {
             console.dir(err);
-            res.write('<p>Error processing order: ' + err + '</p>');
-            res.end();
+            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
+            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
+            html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px;">';
+            html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Error processing order: ' + err + '</p>';
+            html += '</div>';
+            html += '</div>';
+
+            res.render('order', {
+                title: 'THE BEST Grocery - Order Processing',
+                content: html
+            });
         }
     })();
 });

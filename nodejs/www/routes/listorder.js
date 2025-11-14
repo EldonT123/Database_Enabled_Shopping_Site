@@ -3,75 +3,89 @@ const router = express.Router();
 const sql = require('mssql');
 
 router.get('/', function(req, res, next) {
-    res.setHeader('Content-Type', 'text/html');
-    res.write('<title>YOUR NAME Grocery Order List</title>');
-    res.write('<h1>Order List</h1>');
-
     (async function() {
         try {
-            // Create connection using global dbConfig from server.js
             let pool = await sql.connect(dbConfig);
-            
-            // Query to retrieve all order headers
+
             let orderQuery = "SELECT orderId, orderDate, customerId, totalAmount FROM ordersummary";
             let orderResults = await pool.request().query(orderQuery);
-            
-            // Loop through each order
-            for (let i = 0; i < orderResults.recordset.length; i++) {
-                let order = orderResults.recordset[i];
-                
-                // Format the total amount as currency
-                let totalAmount = order.totalAmount;
-                if (totalAmount != null) {
-                    totalAmount = totalAmount.toFixed(2);
-                }
-                
-                // Print order header information
-                res.write('<table border="1"><tr><th colspan="2">Order Summary</th></tr>');
-                res.write('<tr><td><strong>Order Id</strong></td><td>' + order.orderId + '</td></tr>');
-                res.write('<tr><td><strong>Order Date</strong></td><td>' + order.orderDate + '</td></tr>');
-                res.write('<tr><td><strong>Customer Id</strong></td><td>' + order.customerId + '</td></tr>');
-                res.write('<tr><td><strong>Total Amount</strong></td><td>$' + totalAmount + '</td></tr>');
-                res.write('</table>');
-                
-                // Query to retrieve products in this order
-                let productQuery = `SELECT productId, quantity, price 
-                                   FROM orderproduct 
-                                   WHERE orderId = @orderId`;
-                
-                let productResults = await pool.request()
-                    .input('orderId', sql.Int, order.orderId)
-                    .query(productQuery);
-                
-                // Display products in a table
-                res.write('<table border="1">');
-                res.write('<tr><th>Product Id</th><th>Quantity</th><th>Price</th></tr>');
-                
-                for (let j = 0; j < productResults.recordset.length; j++) {
-                    let product = productResults.recordset[j];
-                    
-                    // Format price as currency
-                    let price = product.price;
-                    if (price != null) {
-                        price = price.toFixed(2);
+
+            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
+            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Order List</h1>';
+
+            if (orderResults.recordset.length === 0) {
+                html += '<h2 style="color: #718096; text-align: center; margin-top: 40px;">No orders found.</h2>';
+            } else {
+                for (let i = 0; i < orderResults.recordset.length; i++) {
+                    let order = orderResults.recordset[i];
+
+                    let customerNameQuery = "SELECT firstName, lastName FROM customer WHERE customerId = @customerId";
+                    let nameResults = await pool.request().input('customerId', sql.Int, order.customerId).query(customerNameQuery);
+                    let customerName = nameResults.recordset[0].firstName + " " + nameResults.recordset[0].lastName;
+
+                    let totalAmount = order.totalAmount;
+                    if (totalAmount != null) {
+                        totalAmount = totalAmount.toFixed(2);
                     }
-                    
-                    res.write('<tr>');
-                    res.write('<td>' + product.productId + '</td>');
-                    res.write('<td>' + product.quantity + '</td>');
-                    res.write('<td>$' + price + '</td>');
-                    res.write('</tr>');
+
+                    html += '<div style="margin-bottom: 30px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">';
+                    html += '<table style="width: 100%; border-collapse: collapse;">';
+                    html += '<tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;"><th colspan="2" style="padding: 15px; text-align: left; font-size: 1.1rem;">Order Summary</th></tr>';
+                    html += '<tr style="background: #f7fafc;"><td style="padding: 12px; font-weight: 600; width: 40%;">Order Id</td><td style="padding: 12px;">' + order.orderId + '</td></tr>';
+                    html += '<tr style="background: white;"><td style="padding: 12px; font-weight: 600;">Order Date</td><td style="padding: 12px;">' + order.orderDate + '</td></tr>';
+                    html += '<tr style="background: #f7fafc;"><td style="padding: 12px; font-weight: 600;">Customer Id</td><td style="padding: 12px;">' + order.customerId + '</td></tr>';
+                    html += '<tr style="background: #f7fafc;"><td style="padding: 12px; font-weight: 600;">Customer Name</td><td style="padding: 12px;">' + customerName + '</td></tr>';
+                    html += '<tr style="background: white;"><td style="padding: 12px; font-weight: 600;">Total Amount</td><td style="padding: 12px; font-weight: 700; color: #667eea; font-size: 1.1rem;">$' + totalAmount + '</td></tr>';
+                    html += '</table>';
+
+                    let productQuery = `SELECT productId, quantity, price
+                                       FROM orderproduct
+                                       WHERE orderId = @orderId`;
+
+                    let productResults = await pool.request()
+                        .input('orderId', sql.Int, order.orderId)
+                        .query(productQuery);
+
+                    html += '<table style="width: 100%; border-collapse: collapse; margin-top: 1px;">';
+                    html += '<tr style="background: #2d3748; color: white;">';
+                    html += '<th style="padding: 12px; text-align: left;">Product Id</th>';
+                    html += '<th style="padding: 12px; text-align: left;">Quantity</th>';
+                    html += '<th style="padding: 12px; text-align: left;">Price</th>';
+                    html += '</tr>';
+
+                    for (let j = 0; j < productResults.recordset.length; j++) {
+                        let product = productResults.recordset[j];
+
+                        let price = product.price;
+                        if (price != null) {
+                            price = price.toFixed(2);
+                        }
+
+                        let rowStyle = j % 2 === 0 ? 'background: #f7fafc;' : 'background: white;';
+                        html += '<tr style="' + rowStyle + '">';
+                        html += '<td style="padding: 12px;">' + product.productId + '</td>';
+                        html += '<td style="padding: 12px;">' + product.quantity + '</td>';
+                        html += '<td style="padding: 12px; font-weight: 600;">$' + price + '</td>';
+                        html += '</tr>';
+                    }
+
+                    html += '</table>';
+                    html += '</div>';
                 }
-                
-                res.write('</table>');
-                res.write('<br>'); // Add spacing between orders
             }
-            
-            res.end();
+
+            html += '</div>';
+
+            res.render('listorder', {
+                title: 'THE BEST Grocery - Orders',
+                content: html
+            });
         } catch(err) {
             console.dir(err);
-            res.write('<p>Error: ' + err + '</p>');
-            res.end();
+            res.render('listorder', {
+                title: 'THE BEST Grocery - Orders',
+                content: '<p style="color: red;">Error: ' + err + '</p>'
+            });
         }
     })();
 });
