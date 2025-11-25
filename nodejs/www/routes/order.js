@@ -124,64 +124,9 @@ router.get('/', function(req, res, next) {
                 .input('orderId', sql.Int, orderId)
                 .query(updateTotalQuery);
 
-            html += '<h1 class="form-title">Your Order Summary</h1>';
-
-            html += '<div class="alert alert-success">';
-            html += '<p>Order completed. Order reference number: <strong>#' + orderId + '</strong></p>';
-            html += '</div>';
-
-            html += '<div class="info-box">';
-            html += '<h3>Shipping to customer: ' + customerId + ' (' + customer.firstName + ' ' + customer.lastName + ')</h3>';
-            html += '</div>';
-
-            html += '<div class="table-container">';
-            html += '<table class="styled-table">';
-            html += '<thead><tr>';
-            html += '<th>Product Id</th>';
-            html += '<th>Product Name</th>';
-            html += '<th class="text-center">Quantity</th>';
-            html += '<th class="text-right">Price</th>';
-            html += '<th class="text-right">Subtotal</th>';
-            html += '</tr></thead>';
-            html += '<tbody>';
-
-            for (let i = 0; i < productList.length; i++) {
-                let product = productList[i];
-                if (!product) {
-                    continue;
-                }
-
-                let itemTotal = product.quantity * product.price;
-
-                html += '<tr>';
-                html += '<td>' + product.id + '</td>';
-                html += '<td>' + product.name + '</td>';
-                html += '<td class="text-center">' + product.quantity + '</td>';
-                html += '<td class="text-right">$' + Number(product.price).toFixed(2) + '</td>';
-                html += '<td class="text-right font-weight-bold">$' + itemTotal.toFixed(2) + '</td>';
-                html += '</tr>';
-            }
-
-            html += '</tbody>';
-            html += '<tfoot><tr class="table-footer">';
-            html += '<td colspan="4" class="text-right">Order Total</td>';
-            html += '<td class="text-right">$' + totalAmount.toFixed(2) + '</td>';
-            html += '</tr></tfoot>';
-            html += '</table>';
-            html += '</div>';
-
             req.session.productList = [];
 
-            html += '<div class="centered-actions">';
-            html += '<a href="listprod" class="btn btn-primary">Continue Shopping</a>';
-            html += '</div>';
-
-            html += '</div>';
-
-            res.render('order', {
-                title: 'THE BEST Grocery - Order Processing',
-                content: html
-            });
+            res.redirect('/ship?orderId=' + orderId);
 
         } catch(err) {
             console.dir(err);

@@ -27,10 +27,23 @@ async function validateLogin(req) {
         try {
             let pool = await sql.connect(dbConfig);
 
-	// TODO: Check if userId and password match some customer account. 
-	// If so, set authenticatedUser to be the username.
+            let sqlQuery = "SELECT customerId, firstName, lastName, userid FROM customer WHERE userid = @username AND password = @password";
 
-           return false;
+            let result = await pool.request()
+                .input('username', sql.VarChar, username)
+                .input('password', sql.VarChar, password)
+                .query(sqlQuery);
+
+            if (result.recordset.length > 0) {
+                let customer = result.recordset[0];
+                req.session.authenticatedUser = customer.userid;
+                req.session.customerId = customer.customerId;
+                req.session.firstName = customer.firstName;
+                req.session.lastName = customer.lastName;
+                return customer.userid;
+            }
+
+            return false;
         } catch(err) {
             console.dir(err);
             return false;

@@ -1,5 +1,8 @@
 <div class="home-container">
     <h1>Welcome to THE BEST Grocery</h1>
+    {{#if username}}
+    <p style="font-size: 1.2rem; color: #718096; margin-bottom: 20px;">Logged in as: {{username}}</p>
+    {{/if}}
     <p style="font-size: 1.2rem; color: #718096; margin-bottom: 20px;">Your one-stop shop for all your grocery needs</p>
     <div class="button-group">
         <a href="/listprod" class="btn btn-primary">Begin Shopping</a>

@@ -62,6 +62,12 @@ app.use(session({
 app.engine('handlebars', exphbs());
 app.set('view engine', 'handlebars');
 
+// Middleware to pass username to all views
+app.use(function(req, res, next) {
+    res.locals.username = req.session.authenticatedUser || false;
+    next();
+});
+
 // Setting up where static assets should
 // be served from.
 app.use(express.static('public'));
