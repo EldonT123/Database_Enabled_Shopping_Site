@@ -34,13 +34,13 @@ router.get('/', function(req, res, next) {
 
             let results = await request.query(productQuery);
 
-            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
-            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Search for Products</h1>';
+            let html = '<div class="card">';
+            html += '<h1 class="form-title">Search for Products</h1>';
 
-            html += '<form method="get" action="listprod" style="margin-bottom: 30px;">';
-            html += '<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">';
-            html += '<input type="text" name="productName" size="50" placeholder="Enter product name" style="flex: 1; min-width: 200px; padding: 12px 20px; border: 2px solid #e2e8f0; border-radius: 50px; font-size: 1rem; outline: none; transition: border-color 0.3s;" value="' + (name || '') + '">';
-            html += '<select name="categoryId" style="padding: 12px 20px; border: 2px solid #e2e8f0; border-radius: 50px; font-size: 1rem; outline: none; background: white; cursor: pointer; min-width: 150px;">';
+            html += '<form method="get" action="listprod" class="search-form">';
+            html += '<div class="search-form-fields">';
+            html += '<input type="text" name="productName" size="50" placeholder="Enter product name" class="form-input" value="' + (name || '') + '">';
+            html += '<select name="categoryId" class="form-select">';
             html += '<option value="">All Categories</option>';
             for (let i = 0; i < categoryResults.recordset.length; i++) {
                 let cat = categoryResults.recordset[i];
@@ -48,23 +48,24 @@ router.get('/', function(req, res, next) {
                 html += '<option value="' + cat.categoryId + '"' + selected + '>' + cat.categoryName + '</option>';
             }
             html += '</select>';
-            html += '<button type="submit" style="padding: 12px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">Search</button>';
-            html += '<button type="reset" onclick="window.location.href=\'/listprod\'" style="padding: 12px 30px; background: #e2e8f0; color: #2d3748; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">Reset</button>';
+            html += '<button type="submit" class="btn">Search</button>';
+            html += '<button type="reset" onclick="window.location.href=\'/listprod\'" class="btn btn-reset">Reset</button>';
             html += '</div>';
             html += '</form>';
 
             if (results.recordset.length === 0) {
-                html += '<h2 style="color: #718096; text-align: center; margin-top: 40px;">No products found.</h2>';
+                html += '<h2 class="empty-message">No products found.</h2>';
             } else {
-                html += '<h2 style="color: #2d3748; margin-bottom: 20px;">Products</h2>';
-                html += '<div style="overflow-x: auto;">';
-                html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">';
-                html += '<tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
-                html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Product Name</th>';
-                html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Category</th>';
-                html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Price</th>';
-                html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Action</th>';
-                html += '</tr>';
+                html += '<h2>Products</h2>';
+                html += '<div class="table-container">';
+                html += '<table class="styled-table">';
+                html += '<thead><tr>';
+                html += '<th>Product Name</th>';
+                html += '<th>Category</th>';
+                html += '<th>Price</th>';
+                html += '<th>Action</th>';
+                html += '</tr></thead>';
+                html += '<tbody>';
 
                 for (let i = 0; i < results.recordset.length; i++) {
                     let product = results.recordset[i];
@@ -78,15 +79,17 @@ router.get('/', function(req, res, next) {
                                      '&name=' + encodeURIComponent(product.productName) +
                                      '&price=' + price;
 
-                    let rowStyle = i % 2 === 0 ? 'background: #f7fafc;' : 'background: white;';
-                    html += '<tr style="' + rowStyle + ' transition: background 0.3s;" onmouseover="this.style.background=\'#edf2f7\'" onmouseout="this.style.background=\'' + (i % 2 === 0 ? '#f7fafc' : 'white') + '\'">';
-                    html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.productName + '</td>';
-                    html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.categoryName + '</td>';
-                    html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; font-weight: 600; color: #2d3748;">$' + price + '</td>';
-                    html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;"><a href="' + addCartLink + '" style="color: #667eea; text-decoration: none; font-weight: 600; transition: color 0.3s;">Add to Cart</a></td>';
+                    let productLink = 'product?id=' + product.productId;
+
+                    html += '<tr>';
+                    html += '<td><a href="' + productLink + '">' + product.productName + '</a></td>';
+                    html += '<td>' + product.categoryName + '</td>';
+                    html += '<td class="price-text">$' + price + '</td>';
+                    html += '<td><a href="' + addCartLink + '">Add to Cart</a></td>';
                     html += '</tr>';
                 }
 
+                html += '</tbody>';
                 html += '</table>';
                 html += '</div>';
             }
@@ -99,9 +102,14 @@ router.get('/', function(req, res, next) {
             });
         } catch(err) {
             console.dir(err);
+            let html = '<div class="card">';
+            html += '<div class="alert alert-error">';
+            html += '<p>Error: ' + err + '</p>';
+            html += '</div>';
+            html += '</div>';
             res.render('listprod', {
                 title: 'THE BEST Grocery - Products',
-                content: '<p style="color: red;">Error: ' + err + '</p>'
+                content: html
             });
         }
     })();

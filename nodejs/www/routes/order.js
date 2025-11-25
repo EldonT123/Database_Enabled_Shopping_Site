@@ -14,14 +14,14 @@ router.get('/', function(req, res, next) {
                 productList = req.session.productList;
             }
 
-            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
+            let html = '<div class="card">';
 
             if (!productList || productList.length === 0) {
-                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
-                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
-                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Your shopping cart is empty.</p>';
+                html += '<h1 class="form-title">Error</h1>';
+                html += '<div class="alert alert-error">';
+                html += '<p>Your shopping cart is empty.</p>';
                 html += '</div>';
-                html += '<a href="listprod" class="btn btn-primary" style="display: inline-block;">Continue Shopping</a>';
+                html += '<a href="listprod" class="btn btn-primary">Continue Shopping</a>';
                 html += '</div>';
 
                 res.render('order', {
@@ -32,11 +32,11 @@ router.get('/', function(req, res, next) {
             }
 
             if (!customerId || isNaN(customerId)) {
-                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
-                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
-                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Invalid customer id. Customer id must be a number.</p>';
+                html += '<h1 class="form-title">Error</h1>';
+                html += '<div class="alert alert-error">';
+                html += '<p>Invalid customer id. Customer id must be a number.</p>';
                 html += '</div>';
-                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '<a href="checkout" class="btn btn-primary">Go back to checkout</a>';
                 html += '</div>';
 
                 res.render('order', {
@@ -53,11 +53,11 @@ router.get('/', function(req, res, next) {
                 .query('SELECT customerId, firstName, lastName, password FROM customer WHERE customerId = @customerId');
 
             if (customerCheck.recordset.length === 0) {
-                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
-                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
-                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Customer id ' + customerId + ' does not exist in the database.</p>';
+                html += '<h1 class="form-title">Error</h1>';
+                html += '<div class="alert alert-error">';
+                html += '<p>Customer id ' + customerId + ' does not exist in the database.</p>';
                 html += '</div>';
-                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '<a href="checkout" class="btn btn-primary">Go back to checkout</a>';
                 html += '</div>';
 
                 res.render('order', {
@@ -70,11 +70,11 @@ router.get('/', function(req, res, next) {
             let customer = customerCheck.recordset[0];
 
             if (!password || customer.password !== password) {
-                html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
-                html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
-                html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Invalid password. Please try again.</p>';
+                html += '<h1 class="form-title">Error</h1>';
+                html += '<div class="alert alert-error">';
+                html += '<p>Invalid password. Please try again.</p>';
                 html += '</div>';
-                html += '<a href="checkout" class="btn btn-primary" style="display: inline-block;">Go back to checkout</a>';
+                html += '<a href="checkout" class="btn btn-primary">Go back to checkout</a>';
                 html += '</div>';
 
                 res.render('order', {
@@ -124,25 +124,26 @@ router.get('/', function(req, res, next) {
                 .input('orderId', sql.Int, orderId)
                 .query(updateTotalQuery);
 
-            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Your Order Summary</h1>';
+            html += '<h1 class="form-title">Your Order Summary</h1>';
 
-            html += '<div style="background: #c6f6d5; border-left: 4px solid #48bb78; padding: 20px; border-radius: 8px; margin-bottom: 30px;">';
-            html += '<p style="color: #22543d; font-weight: 600; margin: 0;">Order completed. Order reference number: <strong>#' + orderId + '</strong></p>';
+            html += '<div class="alert alert-success">';
+            html += '<p>Order completed. Order reference number: <strong>#' + orderId + '</strong></p>';
             html += '</div>';
 
-            html += '<div style="background: #f7fafc; padding: 20px; border-radius: 10px; margin-bottom: 30px;">';
-            html += '<h3 style="color: #2d3748; margin: 0;">Shipping to customer: ' + customerId + ' (' + customer.firstName + ' ' + customer.lastName + ')</h3>';
+            html += '<div class="info-box">';
+            html += '<h3>Shipping to customer: ' + customerId + ' (' + customer.firstName + ' ' + customer.lastName + ')</h3>';
             html += '</div>';
 
-            html += '<div style="overflow-x: auto;">';
-            html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">';
-            html += '<tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
-            html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Product Id</th>';
-            html += '<th style="padding: 15px; text-align: left; font-weight: 600;">Product Name</th>';
-            html += '<th style="padding: 15px; text-align: center; font-weight: 600;">Quantity</th>';
-            html += '<th style="padding: 15px; text-align: right; font-weight: 600;">Price</th>';
-            html += '<th style="padding: 15px; text-align: right; font-weight: 600;">Subtotal</th>';
-            html += '</tr>';
+            html += '<div class="table-container">';
+            html += '<table class="styled-table">';
+            html += '<thead><tr>';
+            html += '<th>Product Id</th>';
+            html += '<th>Product Name</th>';
+            html += '<th class="text-center">Quantity</th>';
+            html += '<th class="text-right">Price</th>';
+            html += '<th class="text-right">Subtotal</th>';
+            html += '</tr></thead>';
+            html += '<tbody>';
 
             for (let i = 0; i < productList.length; i++) {
                 let product = productList[i];
@@ -152,27 +153,27 @@ router.get('/', function(req, res, next) {
 
                 let itemTotal = product.quantity * product.price;
 
-                let rowStyle = i % 2 === 0 ? 'background: #f7fafc;' : 'background: white;';
-                html += '<tr style="' + rowStyle + '">';
-                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.id + '</td>';
-                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0;">' + product.name + '</td>';
-                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: center;">' + product.quantity + '</td>';
-                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: right;">$' + Number(product.price).toFixed(2) + '</td>';
-                html += '<td style="padding: 15px; border-top: 1px solid #e2e8f0; text-align: right; font-weight: 600;">$' + itemTotal.toFixed(2) + '</td>';
+                html += '<tr>';
+                html += '<td>' + product.id + '</td>';
+                html += '<td>' + product.name + '</td>';
+                html += '<td class="text-center">' + product.quantity + '</td>';
+                html += '<td class="text-right">$' + Number(product.price).toFixed(2) + '</td>';
+                html += '<td class="text-right font-weight-bold">$' + itemTotal.toFixed(2) + '</td>';
                 html += '</tr>';
             }
 
-            html += '<tr style="background: #2d3748; color: white;">';
-            html += '<td colspan="4" style="padding: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">Order Total</td>';
-            html += '<td style="padding: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">$' + totalAmount.toFixed(2) + '</td>';
-            html += '</tr>';
+            html += '</tbody>';
+            html += '<tfoot><tr class="table-footer">';
+            html += '<td colspan="4" class="text-right">Order Total</td>';
+            html += '<td class="text-right">$' + totalAmount.toFixed(2) + '</td>';
+            html += '</tr></tfoot>';
             html += '</table>';
             html += '</div>';
 
             req.session.productList = [];
 
-            html += '<div style="text-align: center; margin-top: 40px;">';
-            html += '<a href="listprod" class="btn btn-primary" style="display: inline-block;">Continue Shopping</a>';
+            html += '<div class="centered-actions">';
+            html += '<a href="listprod" class="btn btn-primary">Continue Shopping</a>';
             html += '</div>';
 
             html += '</div>';
@@ -184,10 +185,10 @@ router.get('/', function(req, res, next) {
 
         } catch(err) {
             console.dir(err);
-            let html = '<div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">';
-            html += '<h1 style="color: #2d3748; font-size: 2rem; margin-bottom: 30px;">Error</h1>';
-            html += '<div style="background: #fed7d7; border-left: 4px solid #f56565; padding: 20px; border-radius: 8px;">';
-            html += '<p style="color: #c53030; font-weight: 600; margin: 0;">Error processing order: ' + err + '</p>';
+            let html = '<div class="card">';
+            html += '<h1 class="form-title">Error</h1>';
+            html += '<div class="alert alert-error">';
+            html += '<p>Error processing order: ' + err + '</p>';
             html += '</div>';
             html += '</div>';
 

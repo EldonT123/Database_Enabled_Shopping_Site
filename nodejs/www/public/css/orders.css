@@ -1,0 +1,100 @@
+.order-card {
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.order-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.order-summary-table tr.summary-header th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-size: 1.1rem;
+}
+
+.order-summary-table tr:nth-child(even) {
+    background: #f7fafc;
+}
+
+.order-summary-table tr:nth-child(odd) {
+    background: white;
+}
+
+.order-summary-table td {
+    padding: 12px;
+}
+
+.order-summary-table td.label {
+    font-weight: 600;
+    width: 40%;
+}
+
+.order-summary-table td.total-amount {
+    font-weight: 700;
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.order-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1px;
+}
+
+.order-items-table tr.items-header {
+    background: #2d3748;
+    color: white;
+}
+
+.order-items-table th {
+    padding: 12px;
+    text-align: left;
+}
+
+.order-items-table td {
+    padding: 12px;
+}
+
+.order-items-table td.price {
+    font-weight: 600;
+}
+
+.order-items-table tr:nth-child(even) {
+    background: #f7fafc;
+}
+
+.order-items-table tr:nth-child(odd) {
+    background: white;
+}
+
+.empty-message {
+    color: #718096;
+    text-align: center;
+    margin-top: 40px;
+    font-size: 1.2rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.action-buttons .btn {
+    flex: 1;
+    min-width: 200px;
+    text-align: center;
+}
+
+.centered-actions {
+    text-align: center;
+    margin-top: 40px;
+}
