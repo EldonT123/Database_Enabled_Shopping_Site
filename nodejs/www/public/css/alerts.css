@@ -49,3 +49,37 @@
     color: #2d3748;
     margin: 0;
 }
+
+/* Add these styles to the end of your alerts.css file */
+
+/* Alert updates - these complement your existing alert styles */
+
+.alert-success,
+.alert-error,
+.alert-info {
+    transition: all 0.3s ease;
+}
+
+.alert-success:hover,
+.alert-error:hover,
+.alert-info:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   INFO BOX STYLING
+   ============================================ */
+.info-box {
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    border-left: 4px solid #667eea;
+}
+
+.info-box h3 {
+    color: #2d3748;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}

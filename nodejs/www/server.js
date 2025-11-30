@@ -20,6 +20,12 @@ let displayImage = require('./routes/displayImage');
 let customer = require('./routes/customer');
 let ship = require('./routes/ship');
 let deleteFromCart = require('./routes/deletefromcart');
+let register = require('./routes/register');
+let editaccount = require('./routes/editaccount');
+let userorders = require('./routes/userorders');
+let reviews = require('./routes/reviews');
+let cartdb = require('./routes/cartdb');
+let adminfeatures = require('./routes/adminfeatures');
 
 const app = express();
 
@@ -93,6 +99,12 @@ app.use('/displayImage', displayImage);
 app.use('/customer', customer);
 app.use('/ship', ship);
 app.use('/deletefromcart', deleteFromCart);
+app.use('/register', register);
+app.use('/editaccount', editaccount);
+app.use('/userorders', userorders);
+app.use('/api/reviews', reviews);
+app.use('/api/cart', cartdb);
+app.use('/admin', adminfeatures);
 
 // Starting our Express app
 app.listen(3000)

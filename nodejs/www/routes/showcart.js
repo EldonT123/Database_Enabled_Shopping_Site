@@ -5,7 +5,7 @@ router.get('/', function(req, res, next) {
     let productList = false;
     let html = '<div class="card">';
 
-    if (req.session.productList) {
+    if (req.session.productList && Object.keys(req.session.productList).length > 0) {
         productList = req.session.productList;
         html += '<h1 class="form-title">Your Shopping Cart</h1>';
 
@@ -15,7 +15,7 @@ router.get('/', function(req, res, next) {
         html += '<th><input type="checkbox" id="selectAllCheckbox" onclick="toggleSelectAll()"></th>';
         html += '<th>Product Id</th>';
         html += '<th>Product Name</th>';
-        html += '<th class="text-center">Quantity</th>';
+        html += '<th class="text-center">Quantity<span style="font-size: 0.8em; display: block;">Update</span></th>';
         html += '<th class="text-right">Price</th>';
         html += '<th class="text-right">Subtotal</th>';
         html += '</tr></thead>';
@@ -35,7 +35,9 @@ router.get('/', function(req, res, next) {
             html += '<td><input type="checkbox" class="product-checkbox" value="' + product.id + '"></td>';
             html += '<td>' + product.id + '</td>';
             html += '<td>' + product.name + '</td>';
-            html += '<td class="text-center">' + product.quantity + '</td>';
+            html += '<td class="text-center">';
+            html += '<input type="number" min="1" class="qty-input" value="' + product.quantity + '" data-product-id="' + product.id + '" onchange="updateQuantity(this)">';
+            html += '</td>';
             html += '<td class="text-right">$' + Number(product.price).toFixed(2) + '</td>';
             html += '<td class="text-right font-weight-bold">$' + subtotal.toFixed(2) + '</td>';
             html += '</tr>';
@@ -55,7 +57,7 @@ router.get('/', function(req, res, next) {
         html += '<a href="listprod" class="btn btn-reset">Continue Shopping</a>';
         html += '</div>';
 
-        // JavaScript for dynamic deletion
+        // JavaScript for dynamic deletion and quantity updates
         html += '<script>';
         html += 'function toggleSelectAll() {';
         html += '  let selectAll = document.getElementById("selectAllCheckbox").checked;';
@@ -70,6 +72,41 @@ router.get('/', function(req, res, next) {
         html += '  let selectedCount = document.querySelectorAll(".product-checkbox:checked").length;';
         html += '  let deleteBtn = document.getElementById("deleteSelectedBtn");';
         html += '  deleteBtn.style.display = selectedCount > 0 ? "inline-block" : "none";';
+        html += '}';
+        html += '';
+        html += 'function updateQuantity(input) {';
+        html += '  let productId = input.getAttribute("data-product-id");';
+        html += '  let quantity = parseInt(input.value);';
+        html += '  ';
+        html += '  if (quantity < 1) {';
+        html += '    alert("Quantity must be at least 1");';
+        html += '    location.reload();';
+        html += '    return;';
+        html += '  }';
+        html += '  ';
+        html += '  fetch("/api/cart/updatequantity", {';
+        html += '    method: "POST",';
+        html += '    headers: {';
+        html += '      "Content-Type": "application/json",';
+        html += '    },';
+        html += '    body: JSON.stringify({';
+        html += '      productId: productId,';
+        html += '      quantity: quantity';
+        html += '    })';
+        html += '  })';
+        html += '  .then(response => response.json())';
+        html += '  .then(data => {';
+        html += '    if (data.success) {';
+        html += '      document.getElementById("orderTotal").textContent = "$" + data.total;';
+        html += '    } else {';
+        html += '      alert(data.message);';
+        html += '      location.reload();';
+        html += '    }';
+        html += '  })';
+        html += '  .catch(error => {';
+        html += '    console.error("Error:", error);';
+        html += '    alert("Error updating quantity");';
+        html += '  });';
         html += '}';
         html += '';
         html += 'function deleteSelectedItems() {';
@@ -101,7 +138,8 @@ router.get('/', function(req, res, next) {
         html += '        let total = 0;';
         html += '        document.querySelectorAll(".cart-row").forEach(row => {';
         html += '          let cells = row.querySelectorAll("td");';
-        html += '          let quantity = Number(cells[3].textContent);';
+        html += '          let qtyInput = cells[3].querySelector(".qty-input");';
+        html += '          let quantity = Number(qtyInput.value);';
         html += '          let price = Number(cells[4].textContent.replace("$", ""));';
         html += '          total += quantity * price;';
         html += '        });';

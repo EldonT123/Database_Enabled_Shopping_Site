@@ -18,12 +18,17 @@
                 <a href="/listprod">Shop</a>
                 <a href="/listorder">Orders</a>
                 <a href="/showcart">Cart</a>
-                <a href="/customer">My Account</a>
-                <a href="/admin">Admin</a>
+                
                 {{#if username}}
-                <a href="/logout">Logout ({{username}})</a>
+                    <!-- Links for logged-in users -->
+                    <a href="/userorders">My Orders</a>
+                    <a href="/editaccount">My Account</a>
+                    <a href="/admin">Admin</a>
+                    <a href="/logout">Logout ({{username}})</a>
                 {{else}}
-                <a href="/login">Login</a>
+                    <!-- Links for non-logged-in users -->
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
                 {{/if}}
             </div>
         </div>

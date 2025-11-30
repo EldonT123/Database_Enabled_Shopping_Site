@@ -9,6 +9,8 @@ router.post('/', function(req, res) {
     (async () => {
         let authenticatedUser = await validateLogin(req);
         if (authenticatedUser) {
+            // Load cart from database after successful login
+            await loadCartFromDatabase(req);
             res.redirect("/");
         } else {
             res.redirect("/login");
@@ -40,6 +42,7 @@ async function validateLogin(req) {
                 req.session.customerId = customer.customerId;
                 req.session.firstName = customer.firstName;
                 req.session.lastName = customer.lastName;
+                req.session.productList = {};  // Initialize empty cart
                 return customer.userid;
             }
 
@@ -51,6 +54,60 @@ async function validateLogin(req) {
     })();
 
     return authenticatedUser;
+}
+
+async function loadCartFromDatabase(req) {
+    try {
+        if (!req.session.customerId) {
+            return;
+        }
+
+        let pool = await sql.connect(dbConfig);
+
+        // Get cart order (ordersummary with totalAmount = 0 and no orderDate)
+        let orderResult = await pool.request()
+            .input('customerId', sql.Int, req.session.customerId)
+            .query(`SELECT orderId FROM ordersummary 
+                    WHERE customerId = @customerId AND totalAmount = 0 AND orderDate IS NULL`);
+
+        if (orderResult.recordset.length === 0) {
+            return;
+        }
+
+        let orderId = orderResult.recordset[0].orderId;
+
+        // Get cart items from incart table
+        let itemsResult = await pool.request()
+            .input('orderId', sql.Int, orderId)
+            .query(`SELECT productId, quantity, price FROM incart WHERE orderId = @orderId`);
+
+        // Get product names from product table
+        let cart = {};
+        for (let i = 0; i < itemsResult.recordset.length; i++) {
+            let item = itemsResult.recordset[i];
+            let productId = item.productId;
+
+            // Get product name
+            let productResult = await pool.request()
+                .input('productId', sql.Int, productId)
+                .query('SELECT productName FROM product WHERE productId = @productId');
+
+            if (productResult.recordset.length > 0) {
+                let productName = productResult.recordset[0].productName;
+                cart[productId] = {
+                    id: productId,
+                    name: productName,
+                    quantity: item.quantity,
+                    price: item.price
+                };
+            }
+        }
+
+        req.session.productList = cart;
+    } catch(err) {
+        console.error('Error loading cart from database:', err);
+        // Silently fail - cart will be empty if there's an error
+    }
 }
 
 module.exports = router;

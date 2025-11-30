@@ -169,3 +169,113 @@
 .cart-row {
     transition: background-color 0.2s ease;
 }
+
+/* Add these styles to the end of your tables.css file */
+
+/* ============================================
+   QUANTITY INPUT STYLING (Cart Update Feature)
+   ============================================ */
+.qty-input {
+    width: 70px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+    transition: border-color 0.3s ease;
+}
+
+.qty-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.qty-input:hover {
+    border-color: #667eea;
+}
+
+/* ============================================
+   REVIEWS SECTION (Product Details)
+   ============================================ */
+#reviews-section {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #e2e8f0;
+}
+
+#reviews-section h2 {
+    color: #2d3748;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+#reviews-content {
+    margin: 20px 0;
+}
+
+.review-item {
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background: white;
+    transition: box-shadow 0.3s ease;
+}
+
+.review-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.review-author {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.review-rating {
+    color: #f5a623;
+    font-size: 16px;
+}
+
+.review-date {
+    color: #718096;
+    font-size: 13px;
+}
+
+.review-comment {
+    color: #4a5568;
+    line-height: 1.6;
+    margin: 10px 0 0 0;
+}
+
+.ratings-summary {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f7fafc;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.ratings-summary strong {
+    display: block;
+    margin-bottom: 10px;
+    color: #2d3748;
+}
+
+.rating-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    color: #4a5568;
+}
+
+.rating-row span:first-child {
+    font-weight: 500;
+}
