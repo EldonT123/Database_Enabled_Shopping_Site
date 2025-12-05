@@ -7,7 +7,10 @@ router.get('/', function(req, res, next) {
         try {
             let pool = await sql.connect(dbConfig);
 
-            let orderQuery = "SELECT orderId, orderDate, customerId, totalAmount FROM ordersummary";
+            let orderQuery = `SELECT orderId, orderDate, customerId, totalAmount, 
+                             shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, shiptoCountry 
+                             FROM ordersummary 
+                             ORDER BY orderDate DESC`;
             let orderResults = await pool.request().query(orderQuery);
 
             let html = '<div class="card">';
@@ -19,9 +22,22 @@ router.get('/', function(req, res, next) {
                 for (let i = 0; i < orderResults.recordset.length; i++) {
                     let order = orderResults.recordset[i];
 
-                    let customerNameQuery = "SELECT firstName, lastName FROM customer WHERE customerId = @customerId";
-                    let nameResults = await pool.request().input('customerId', sql.Int, order.customerId).query(customerNameQuery);
-                    let customerName = nameResults.recordset[0].firstName + " " + nameResults.recordset[0].lastName;
+                    let customerNameQuery = `SELECT firstName, lastName, address, city, state, postalCode, country 
+                                           FROM customer 
+                                           WHERE customerId = @customerId`;
+                    let nameResults = await pool.request()
+                        .input('customerId', sql.Int, order.customerId)
+                        .query(customerNameQuery);
+                    
+                    let customer = nameResults.recordset[0];
+                    let customerName = customer.firstName + " " + customer.lastName;
+                    
+                    // Use order's shipTo address if available, otherwise customer's address
+                    let shipAddress = order.shiptoAddress || customer.address;
+                    let shipCity = order.shiptoCity || customer.city;
+                    let shipState = order.shiptoState || customer.state;
+                    let shipPostalCode = order.shiptoPostalCode || customer.postalCode;
+                    let shipCountry = order.shiptoCountry || customer.country;
 
                     let totalAmount = order.totalAmount;
                     if (totalAmount != null) {
@@ -36,9 +52,11 @@ router.get('/', function(req, res, next) {
                     html += '<tr><td class="label">Customer Id</td><td>' + order.customerId + '</td></tr>';
                     html += '<tr><td class="label">Customer Name</td><td>' + customerName + '</td></tr>';
                     html += '<tr><td class="label">Total Amount</td><td class="total-amount">$' + totalAmount + '</td></tr>';
+                    html += '<tr><td class="label">Shipping Address</td><td>' + shipAddress + '<br>' + 
+                            shipCity + ', ' + shipState + ' ' + shipPostalCode + '<br>' + shipCountry + '</td></tr>';
                     html += '</table>';
 
-                    let productQuery = `SELECT op.productId, op.quantity, op.price, c.categoryName
+                    let productQuery = `SELECT op.productId, op.quantity, op.price, p.productName, c.categoryName
                                        FROM orderproduct op
                                        JOIN product p ON op.productId = p.productId
                                        JOIN category c ON p.categoryId = c.categoryId
@@ -51,6 +69,7 @@ router.get('/', function(req, res, next) {
                     html += '<table class="order-items-table">';
                     html += '<tr class="items-header">';
                     html += '<th>Product Id</th>';
+                    html += '<th>Product Name</th>';
                     html += '<th>Quantity</th>';
                     html += '<th>Price</th>';
                     html += '<th>Category</th>';
@@ -66,6 +85,7 @@ router.get('/', function(req, res, next) {
 
                         html += '<tr>';
                         html += '<td>' + product.productId + '</td>';
+                        html += '<td>' + product.productName + '</td>';
                         html += '<td>' + product.quantity + '</td>';
                         html += '<td class="price">$' + price + '</td>';
                         html += '<td>' + product.categoryName + '</td>';

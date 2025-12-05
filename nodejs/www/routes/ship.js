@@ -174,7 +174,7 @@ router.get('/', function(req, res, next) {
                 await transaction.commit();
 
                 html += '<div class="centered-actions">';
-                html += '<a href="/listorder" class="btn btn-primary">View Orders</a>';
+                html += '<a href="/userorders" class="btn btn-primary">View My Orders</a>';
                 html += '<a href="/listprod" class="btn btn-secondary">Continue Shopping</a>';
                 html += '</div>';
 

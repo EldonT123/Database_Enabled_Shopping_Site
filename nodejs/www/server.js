@@ -61,7 +61,7 @@ app.use(session({
   cookie: {
     httpOnly: false,
     secure: false,
-    maxAge: 60000,
+    maxAge: 3600000,
   }
 }))
 

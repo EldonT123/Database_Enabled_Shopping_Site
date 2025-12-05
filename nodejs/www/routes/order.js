@@ -6,17 +6,18 @@ const moment = require('moment');
 router.get('/', function(req, res, next) {
     (async function() {
         try {
-            let customerId = req.query.customerId;
+            let email = req.query.email;
             let password = req.query.password;
 
+            // Check if cart has items (cart is now an object, not array)
             let productList = false;
-            if (req.session.productList && req.session.productList.length > 0) {
+            if (req.session.productList && Object.keys(req.session.productList).length > 0) {
                 productList = req.session.productList;
             }
 
             let html = '<div class="card">';
 
-            if (!productList || productList.length === 0) {
+            if (!productList) {
                 html += '<h1 class="form-title">Error</h1>';
                 html += '<div class="alert alert-error">';
                 html += '<p>Your shopping cart is empty.</p>';
@@ -31,10 +32,10 @@ router.get('/', function(req, res, next) {
                 return;
             }
 
-            if (!customerId || isNaN(customerId)) {
+            if (!email || !password) {
                 html += '<h1 class="form-title">Error</h1>';
                 html += '<div class="alert alert-error">';
-                html += '<p>Invalid customer id. Customer id must be a number.</p>';
+                html += '<p>Email and password are required.</p>';
                 html += '</div>';
                 html += '<a href="checkout" class="btn btn-primary">Go back to checkout</a>';
                 html += '</div>';
@@ -48,20 +49,21 @@ router.get('/', function(req, res, next) {
 
             let pool = await sql.connect(dbConfig);
 
+            // Look up customer by email
             let customerCheck = await pool.request()
-                .input('customerId', sql.Int, customerId)
-                .query('SELECT customerId, firstName, lastName, password FROM customer WHERE customerId = @customerId');
+                .input('email', sql.VarChar, email)
+                .query('SELECT customerId, firstName, lastName, password FROM customer WHERE email = @email');
 
             if (customerCheck.recordset.length === 0) {
                 html += '<h1 class="form-title">Error</h1>';
                 html += '<div class="alert alert-error">';
-                html += '<p>Customer id ' + customerId + ' does not exist in the database.</p>';
+                html += '<p>No account found with that email address.</p>';
                 html += '</div>';
                 html += '<a href="checkout" class="btn btn-primary">Go back to checkout</a>';
                 html += '</div>';
 
                 res.render('order', {
-                    title: 'YOUR NAME Grocery - Order Processing',
+                    title: 'THE BEST Grocery - Order Processing',
                     content: html
                 });
                 return;
@@ -69,7 +71,8 @@ router.get('/', function(req, res, next) {
 
             let customer = customerCheck.recordset[0];
 
-            if (!password || customer.password !== password) {
+            // Verify password
+            if (customer.password !== password) {
                 html += '<h1 class="form-title">Error</h1>';
                 html += '<div class="alert alert-error">';
                 html += '<p>Invalid password. Please try again.</p>';
@@ -91,15 +94,16 @@ router.get('/', function(req, res, next) {
 
             let orderResult = await pool.request()
                 .input('orderDate', sql.DateTime, orderDate)
-                .input('customerId', sql.Int, customerId)
+                .input('customerId', sql.Int, customer.customerId)
                 .query(insertOrderQuery);
 
             let orderId = orderResult.recordset[0].orderId;
 
             let totalAmount = 0;
 
-            for (let i = 0; i < productList.length; i++) {
-                let product = productList[i];
+            // Iterate over object keys since productList is now an object
+            for (let productId in productList) {
+                let product = productList[productId];
                 if (!product) {
                     continue;
                 }
@@ -124,7 +128,8 @@ router.get('/', function(req, res, next) {
                 .input('orderId', sql.Int, orderId)
                 .query(updateTotalQuery);
 
-            req.session.productList = [];
+            // Clear the cart after successful order
+            req.session.productList = {};
 
             res.redirect('/ship?orderId=' + orderId);
 
